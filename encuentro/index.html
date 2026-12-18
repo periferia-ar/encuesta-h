@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Vivir en Córdoba · Encuentro</title>
+<meta name="description" content="Encuentro presencial Vivir en Córdoba: Lavalleja 1481, Cofico, a las 18:15. Completá tus datos antes de la charla.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Periferia Consultora">
+<meta property="og:title" content="Vivir en Córdoba · Encuentro">
+<meta property="og:description" content="Lavalleja 1481, Cofico · 18:15 hs · 1 h 30 min. Completá tus datos antes del encuentro.">
+<meta property="og:url" content="https://vivir.periferia.ar/encuentro/">
+<meta property="og:image" content="https://vivir.periferia.ar/encuentro/preview.jpg">
+<meta property="og:image:secure_url" content="https://vivir.periferia.ar/encuentro/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vivir en Córdoba · Encuentro presencial · Lavalleja 1481, Cofico, 18:15 hs">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vivir.periferia.ar/encuentro/preview.jpg">
+<meta name="theme-color" content="#F4EEE3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='15' cy='17' r='11' fill='none' stroke='%232B2521' stroke-width='3'/%3E%3Ccircle cx='24' cy='7' r='4.5' fill='%23431217'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!--
+  Encuentro presencial · Vivir en Córdoba · Periferia Consultora
+  Confirmación de perfil y alias para el pago. Mismo diseño que la encuesta VC v11.
+  No usar el nombre del cliente ni del proyecto en nada que vea la persona.
+
+  PARA SISTEMAS · vinculación con la planilla
+  - Configuración: bloque CONFIG al final del archivo.
+      APPS_SCRIPT_URL  dirección que recibe las respuestas (vacía: el envío muestra error).
+      FECHA            fecha del encuentro para mostrar, por ejemplo 'Jue 18/12' (vacía: no se muestra).
+  - Envío: al tocar «Enviar», un POST por persona a APPS_SCRIPT_URL.
+      Content-Type: text/plain;charset=utf-8 (sin preflight de CORS). Cuerpo: JSON con estos campos, todos texto:
+      id (UUID del envío), nombre, edad, barrio, convive, vivienda, auto, hace, modalidad (vacío si no trabaja),
+      zona_sur, alias (alias, CVU o CBU).
+  - Respuesta esperada: JSON {"ok": true} con Access-Control-Allow-Origin: *.
+      Si la respuesta no se puede leer, la página reintenta en modo no-cors y da el envío por hecho;
+      conviene descartar en el destino los envíos repetidos con el mismo id.
+  - Guardar alias, CVU y CBU como texto (un CBU tiene 22 dígitos).
+  - Hay un Apps Script de referencia para Google Sheets (Apps_Script_-_planilla_del_encuentro.gs) que cumple todo esto.
+  - Alojar en un dominio propio (por ejemplo, junto a la encuesta VC). La página no guarda datos en el navegador.
+  - El mapa de la bienvenida es un iframe de Google Maps que busca la dirección: no necesita clave.
+-->
+<style>
+:root{
+  --carbon:#1E2210; --crema:#F4EEE3; --bordeaux:#431217; --naranja:#E2581F;
+  --tinta:#2B2521; --panel:#EDE5D7; --surface:#FBF7EF;
+  --tinta-60:rgba(43,37,33,.60); --tinta-40:rgba(43,37,33,.42);
+  --crema-70:rgba(244,238,227,.72);
+  --teja:#BB5A3C; --oliva:#51694F;
+  --serif:'Newsreader', Georgia, serif;
+  --sans:'Poppins', system-ui, -apple-system, sans-serif;
+  --line:#DED7C6; --line-strong:#CBC1AC;
+  --radius:12px; --radius-sm:8px; --r-pill:50px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--crema);color:var(--tinta);font-family:var(--sans);font-weight:300;font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--bordeaux);color:var(--crema)}
+:focus-visible{outline:2px solid var(--naranja);outline-offset:3px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#progress-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(43,37,33,.08);z-index:100}
+#progress-bar-fill{height:100%;width:0;background:var(--naranja);transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+#app-header{position:fixed;top:3px;left:0;right:0;height:60px;background:var(--crema-70);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:99;gap:12px}
+.header-logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:30px;height:30px;border:2.4px solid var(--tinta);border-radius:50%;position:relative;flex-shrink:0}
+.logo-mark::after{content:'';position:absolute;width:9px;height:9px;background:var(--bordeaux);border-radius:50%;top:-3px;right:1px}
+.logo-text{font-weight:500;font-size:17px;letter-spacing:.01em;color:var(--tinta);line-height:1}
+.header-meta{font-weight:400;font-size:9.5px;color:var(--tinta-60);letter-spacing:.18em;text-transform:uppercase;text-align:right;flex:1;min-width:0}
+
+#app{padding-top:62px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.screen{width:100%;max-width:620px;padding:32px 22px 120px;display:none}
+.screen.active{display:block;animation:fadeSlide .4s cubic-bezier(.22,1,.36,1)}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.section-label{font-weight:500;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--bordeaux);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--naranja);flex:none}
+.section-title{font-family:var(--serif);font-weight:400;font-size:clamp(27px,6.2vw,34px);line-height:1.12;letter-spacing:-.01em;color:var(--tinta);margin-bottom:6px}
+.section-sub{font-weight:300;font-size:14.5px;color:var(--tinta-60);line-height:1.55;margin-bottom:32px;max-width:46ch}
+
+.q-block{margin-bottom:32px}
+.q-block[hidden]{display:none}
+.q-label{font-weight:400;font-size:15px;color:var(--tinta);line-height:1.5;margin-bottom:10px;display:block}
+.q-label .req{color:var(--naranja);margin-left:2px}
+.q-note{font-weight:400;font-size:11.5px;letter-spacing:.02em;color:var(--tinta-60);margin:-4px 0 12px;line-height:1.5}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;padding:10px 16px;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--surface);color:var(--tinta-60);font-weight:400;font-size:13.5px;line-height:1.3;transition:border-color .18s,background .18s,color .18s;user-select:none;min-height:42px}
+.chip:hover{border-color:var(--line-strong);color:var(--tinta)}
+.chip.selected{background:var(--bordeaux);border-color:var(--bordeaux);color:var(--crema)}
+
+.text-input{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius-sm);color:var(--tinta);font-family:var(--sans);font-weight:400;font-size:15px;padding:13px 16px;outline:none;transition:border-color .18s}
+.text-input:focus{border-color:var(--bordeaux)}
+.text-input::placeholder{color:var(--tinta-40)}
+.text-input.corto{max-width:140px}
+
+.q-error{font-weight:400;font-size:11.5px;color:var(--teja);margin-top:8px;display:none;letter-spacing:.02em}
+.q-block.error .q-error{display:block}
+.q-block.error .chip,.q-block.error .text-input{border-color:var(--teja)!important}
+
+.nav-buttons{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:620px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--crema-70);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:none;gap:10px;z-index:99}
+.nav-buttons.visible{display:flex}
+@media (max-width:620px){.nav-buttons{left:0;transform:none}}
+.btn-prev{flex:1;padding:14px;border-radius:var(--radius-sm);background:transparent;border:1.5px solid var(--line);color:var(--tinta-60);font-size:13px;transition:all .18s}
+.btn-prev:hover{border-color:var(--bordeaux);color:var(--bordeaux)}
+.btn-next{flex:2;padding:14px;border-radius:var(--radius-sm);background:var(--carbon);border:1.5px solid var(--carbon);color:var(--crema);font-size:14px;font-weight:500;letter-spacing:.02em;transition:all .18s}
+.btn-next::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--naranja);margin-right:10px;vertical-align:middle;transition:transform .25s}
+.btn-next:hover{background:#2A2E18}
+.btn-next:hover::before{transform:translateX(3px)}
+.btn-next:disabled{opacity:.6;cursor:wait}
+.btn-next.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+.welcome-hero{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:44px 28px 34px;text-align:center;position:relative;overflow:hidden;margin-bottom:18px}
+.welcome-hero::before{content:'';position:absolute;width:260px;height:260px;border:1px solid var(--line);border-radius:50%;right:-110px;top:-96px;opacity:.7}
+.welcome-hero::after{content:'';position:absolute;width:14px;height:14px;background:var(--naranja);border-radius:50%;right:36px;top:30px}
+.welcome-logo-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:6px;position:relative}
+.welcome-mark{width:60px;height:60px;border:2.4px solid var(--tinta);border-radius:50%;position:relative;margin-bottom:18px}
+.welcome-mark::after{content:'';position:absolute;width:14px;height:14px;background:var(--bordeaux);border-radius:50%;top:-4px;right:4px}
+.welcome-logo{font-weight:500;font-size:34px;letter-spacing:-.02em;color:var(--tinta);line-height:1}
+.welcome-sub-name{font-weight:400;font-size:8px;letter-spacing:.44em;text-transform:uppercase;color:var(--tinta-60);margin-top:8px}
+.welcome-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:var(--r-pill);background:rgba(226,88,31,.10);border:1px solid rgba(226,88,31,.5);font-weight:400;font-size:10.5px;color:var(--naranja);letter-spacing:.14em;text-transform:uppercase;margin:22px 0 6px;position:relative}
+.welcome-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--naranja)}
+.welcome-title{font-family:var(--serif);font-weight:400;font-size:clamp(28px,7vw,36px);line-height:1.1;margin:10px 0 0;position:relative}
+.welcome-tagline{font-weight:300;font-size:14.5px;color:var(--tinta-60);margin:14px auto 22px;line-height:1.55;max-width:400px;position:relative}
+.welcome-meta{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;margin-bottom:18px;padding-top:22px;border-top:1px solid var(--line)}
+.welcome-meta-item{text-align:center}
+.welcome-meta-item[hidden]{display:none}
+.welcome-meta-item .val{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--tinta);line-height:1.3}
+.welcome-meta-item .lbl{font-weight:400;font-size:9.5px;color:var(--tinta-60);margin-top:3px;letter-spacing:.14em;text-transform:uppercase}
+.welcome-panel{background:var(--panel);border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--tinta);line-height:1.5;margin-bottom:10px;text-align:left}
+.welcome-panel b{font-weight:500}
+.welcome-panel a,.thanks-wrap a.mapa{color:var(--bordeaux);font-weight:500}
+.welcome-panel:last-of-type{margin-bottom:22px}
+.lugar{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--naranja);border-radius:var(--radius);padding:16px 16px 14px;margin-bottom:12px;text-align:left;position:relative}
+.lugar-tag{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--bordeaux);font-weight:500;margin-bottom:6px}
+.lugar-dir{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25;color:var(--tinta);margin-bottom:12px}
+.lugar-mapa{height:320px;border-radius:var(--radius-sm);border:1px solid var(--line);overflow:hidden;background:var(--panel);position:relative}
+.lugar-mapa::before{content:"Cargando el mapa…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tinta-60)}
+.lugar-mapa iframe{position:relative;display:block;width:100%;height:100%;border:0}
+.lugar-link{display:inline-block;margin-top:10px;font-size:13px;color:var(--bordeaux);font-weight:500}
+.grupo{font-weight:500;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--tinta-60);padding-top:22px;margin:8px 0 22px;border-top:1px solid var(--line)}
+.btn-start{width:100%;padding:17px;border-radius:var(--radius-sm);background:var(--carbon);border:1.5px solid var(--carbon);color:var(--crema);font-size:15px;font-weight:500;letter-spacing:.02em;margin-bottom:14px;transition:all .2s;position:relative}
+.btn-start::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--naranja);margin-right:11px;vertical-align:middle}
+.btn-start:hover{background:#2A2E18;transform:translateY(-1px)}
+.privacy-note{font-weight:400;font-size:10.5px;color:var(--tinta-60);text-align:center;line-height:1.6;letter-spacing:.02em}
+
+.envio-error{display:none;background:var(--surface);border:1px solid var(--teja);border-left:4px solid var(--teja);border-radius:var(--radius);padding:14px 16px;font-size:13px;color:var(--tinta);line-height:1.5;margin-top:4px}
+.envio-error.visible{display:block}
+
+.thanks-wrap{text-align:center;padding:24px 0}
+.check-anim{width:74px;height:74px;border-radius:50%;background:rgba(81,105,79,.12);border:2px solid var(--oliva);color:var(--oliva);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;font-size:32px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.thanks-title{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--tinta);margin-bottom:10px}
+.thanks-sub{font-weight:300;font-size:14px;color:var(--tinta-60);line-height:1.65;margin:0 auto 24px;max-width:460px}
+.result-promise{background:var(--surface);border:1px solid var(--bordeaux);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;text-align:left}
+.result-promise p{font-size:13px;color:var(--tinta);line-height:1.6}
+.result-promise strong{color:var(--bordeaux);font-weight:500}
+.thanks-meta{font-weight:400;font-size:9.5px;color:var(--tinta-60);letter-spacing:.18em;text-transform:uppercase;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+
+@media (max-width:430px){.welcome-hero{padding:40px 18px 30px}.lugar{padding:14px 12px 12px}.lugar-mapa{height:300px}.welcome-meta{gap:16px}.welcome-meta-item .val{font-size:20px}.header-meta{font-size:8.5px;letter-spacing:.12em}}
+</style>
+</head>
+<body>
+
+<div id="progress-bar-wrap"><div id="progress-bar-fill"></div></div>
+
+<header id="app-header">
+  <div class="header-logo"><span class="logo-mark"></span><span class="logo-text">periferia</span></div>
+  <div class="header-meta">Vivir en Córdoba · Encuentro</div>
+</header>
+
+<div id="app">
+
+<!-- BIENVENIDA -->
+<section id="screen-welcome" class="screen active">
+  <div class="welcome-hero">
+    <div class="welcome-logo-wrap">
+      <div class="welcome-mark"></div>
+      <div class="welcome-logo">periferia</div>
+      <div class="welcome-sub-name">Consultora</div>
+    </div>
+    <div class="welcome-badge">Encuentro presencial</div>
+    <h1 class="welcome-title">Vivir en Córdoba</h1>
+    <p class="welcome-tagline">Gracias por sumarte a la charla sobre cómo elegimos dónde vivir. Antes del encuentro te pedimos algunos datos: lleva dos minutos.</p>
+    <div class="welcome-meta">
+      <div class="welcome-meta-item" id="meta-fecha" hidden><div class="val" id="val-fecha"></div><div class="lbl">fecha</div></div>
+      <div class="welcome-meta-item"><div class="val">18:15 hs</div><div class="lbl">horario</div></div>
+      <div class="welcome-meta-item"><div class="val">1 h 30 min</div><div class="lbl">duración</div></div>
+    </div>
+    <div class="lugar">
+      <div class="lugar-tag">Dónde es</div>
+      <div class="lugar-dir">Lavalleja 1481, Cofico</div>
+      <div class="lugar-mapa"><iframe title="Mapa: Lavalleja 1481, Cofico, Córdoba" src="https://maps.google.com/maps?q=Lavalleja%201481%2C%20Cofico%2C%20C%C3%B3rdoba%2C%20Argentina&amp;z=16&amp;hl=es&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+      <a class="lugar-link" href="https://www.google.com/maps/search/?api=1&amp;query=Lavalleja%201481%2C%20Cofico%2C%20C%C3%B3rdoba" target="_blank" rel="noopener">Abrir en Google Maps</a>
+    </div>
+    <div class="welcome-panel">Por participar vas a recibir <b>un pago</b>. Al final te pedimos el alias de tu cuenta para transferirlo.</div>
+    <button class="btn-start" type="button" id="btn-start">Completar mis datos</button>
+    <p class="privacy-note">Datos de uso exclusivo del equipo de Periferia para organizar el encuentro y hacer el pago · Ley 25.326</p>
+  </div>
+</section>
+
+<!-- 1 · SOBRE VOS -->
+<section id="s1" class="screen" aria-labelledby="t1">
+  <div class="section-label">1 de 2 · Sobre vos</div>
+  <h2 class="section-title" id="t1">Contanos quién sos</h2>
+  <p class="section-sub">Lo usamos para armar tu credencial y conocer un poco tu situación. En las preguntas con opciones, elegí la que mejor te describa.</p>
+  <div class="q-block" data-q="nombre">
+    <label class="q-label" for="nombre">¿Cómo te llamás?<span class="req">*</span></label>
+    <input class="text-input" id="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre">
+    <div class="q-error">Escribí tu nombre.</div>
+  </div>
+  <div class="q-block" data-q="edad">
+    <label class="q-label" for="edad">Edad<span class="req">*</span></label>
+    <input class="text-input corto" id="edad" type="number" inputmode="numeric" min="16" max="60" placeholder="Años">
+    <div class="q-error">Escribí tu edad en números.</div>
+  </div>
+  <div class="q-block" data-q="barrio">
+    <label class="q-label" for="barrio">¿En qué barrio vivís?<span class="req">*</span></label>
+    <p class="q-note">Solo el barrio, no hace falta la dirección.</p>
+    <input class="text-input" id="barrio" type="text" placeholder="Barrio">
+    <div class="q-error">Escribí tu barrio.</div>
+  </div>
+  <div class="grupo">Tu casa</div>
+  <div class="q-block" data-q="convive">
+    <span class="q-label" id="l-convive">¿Con quién vivís?<span class="req">*</span></span>
+    <div class="chips" role="group" aria-labelledby="l-convive" data-chips="convive">
+      <button type="button" class="chip" data-v="Solo o sola">Solo o sola</button>
+      <button type="button" class="chip" data-v="En pareja">En pareja</button>
+      <button type="button" class="chip" data-v="Con mi familia">Con mi familia</button>
+      <button type="button" class="chip" data-v="Con amigos o compañeros">Con amigos o compañeros</button>
+    </div>
+    <div class="q-error">Elegí una opción.</div>
+  </div>
+  <div class="q-block" data-q="vivienda">
+    <span class="q-label" id="l-vivienda">La casa donde vivís hoy es…<span class="req">*</span></span>
+    <div class="chips" role="group" aria-labelledby="l-vivienda" data-chips="vivienda">
+      <button type="button" class="chip" data-v="Alquilada">Alquilada</button>
+      <button type="button" class="chip" data-v="De mi familia">De mi familia</button>
+      <button type="button" class="chip" data-v="Propia">Propia</button>
+    </div>
+    <div class="q-error">Elegí una opción.</div>
+  </div>
+  <div class="q-block" data-q="auto">
+    <span class="q-label" id="l-auto">¿Tenés auto?<span class="req">*</span></span>
+    <div class="chips" role="group" aria-labelledby="l-auto" data-chips="auto">
+      <button type="button" class="chip" data-v="Sí, propio">Sí, propio</button>
+      <button type="button" class="chip" data-v="Uso el de mi familia">Uso el de mi familia</button>
+      <button type="button" class="chip" data-v="No">No</button>
+    </div>
+    <div class="q-error">Elegí una opción.</div>
+  </div>
+  <div class="grupo">Tu día</div>
+  <div class="q-block" data-q="hace">
+    <span class="q-label" id="l-hace">¿Qué hacés hoy?<span class="req">*</span></span>
+    <div class="chips" role="group" aria-labelledby="l-hace" data-chips="hace">
+      <button type="button" class="chip" data-v="Estudio">Estudio</button>
+      <button type="button" class="chip" data-v="Trabajo">Trabajo</button>
+      <button type="button" class="chip" data-v="Estudio y trabajo">Estudio y trabajo</button>
+    </div>
+    <div class="q-error">Elegí una opción.</div>
+  </div>
+  <div class="q-block" data-q="modalidad" id="b-modalidad" hidden>
+    <span class="q-label" id="l-modalidad">¿Cómo trabajás?<span class="req">*</span></span>
+    <div class="chips" role="group" aria-labelledby="l-modalidad" data-chips="modalidad">
+      <button type="button" class="chip" data-v="Presencial">Presencial</button>
+      <button type="button" class="chip" data-v="Remoto">Remoto</button>
+      <button type="button" class="chip" data-v="Híbrido">Híbrido</button>
+    </div>
+    <div class="q-error">Elegí una opción.</div>
+  </div>
+  <div class="q-block" data-q="zona_sur">
+    <span class="q-label" id="l-sur">¿Cuánto conocés la zona sur de la ciudad?<span class="req">*</span></span>
+    <div class="chips" role="group" aria-labelledby="l-sur" data-chips="zona_sur">
+      <button type="button" class="chip" data-v="Vivo ahí">Vivo ahí</button>
+      <button type="button" class="chip" data-v="La conozco bien">La conozco bien</button>
+      <button type="button" class="chip" data-v="La conozco poco">La conozco poco</button>
+      <button type="button" class="chip" data-v="No la conozco">No la conozco</button>
+    </div>
+    <div class="q-error">Elegí una opción.</div>
+  </div>
+</section>
+
+<!-- 2 · EL PAGO -->
+<section id="s2" class="screen" aria-labelledby="t4">
+  <div class="section-label">2 de 2 · El pago</div>
+  <h2 class="section-title" id="t4">Dónde te transferimos</h2>
+  <p class="section-sub">Por participar vas a recibir un pago. Dejanos el alias de la cuenta donde querés recibirlo.</p>
+  <div class="q-block" data-q="alias">
+    <label class="q-label" for="alias">Alias de tu cuenta<span class="req">*</span></label>
+    <p class="q-note">También podés escribir el CVU o el CBU.</p>
+    <input class="text-input" id="alias" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="por ejemplo, nombre.apellido.mp">
+    <div class="q-error">Revisá el alias: tiene entre 6 y 20 caracteres (letras, números, puntos o guiones), o 22 números si es un CVU o CBU.</div>
+  </div>
+  <div class="envio-error" id="envio-error" role="alert">No pudimos enviar tus datos. Revisá tu conexión y tocá «Enviar» de nuevo.</div>
+</section>
+
+<!-- GRACIAS -->
+<section id="screen-thanks" class="screen">
+  <div class="thanks-wrap">
+    <div class="check-anim" aria-hidden="true">✓</div>
+    <h2 class="thanks-title" id="thanks-title">Gracias</h2>
+    <p class="thanks-sub" id="thanks-sub">Tus datos quedaron registrados. Te esperamos a las 18:15 en Lavalleja 1481, Cofico.</p>
+    <div class="result-promise"><p><strong>Pago.</strong> Lo vamos a transferir al alias que nos dejaste. Si lo cargaste mal o cambia, avisale a quien te invitó.</p></div>
+    <a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Lavalleja%201481%2C%20Cofico%2C%20C%C3%B3rdoba" target="_blank" rel="noopener">Ver Lavalleja 1481 en el mapa</a>
+    <div class="thanks-meta">Vivir en Córdoba · Periferia Consultora</div>
+  </div>
+</section>
+
+</div>
+
+<nav class="nav-buttons" id="nav">
+  <button type="button" class="btn-prev" id="btn-prev">Anterior</button>
+  <button type="button" class="btn-next" id="btn-next">Siguiente</button>
+</nav>
+
+<script>
+{
+  // ============================== CONFIG ==============================
+  const FECHA = '';             // ⚠ fecha del encuentro, por ejemplo 'Jue 18/12'. Vacío: no se muestra.
+  const APPS_SCRIPT_URL = '';   // ⚠ URL /exec de la implementación de Apps Script de la planilla del encuentro.
+  // ====================================================================
+
+  const PASOS = ['s1', 's2'];
+  const R = { nombre: '', edad: '', barrio: '', convive: '', vivienda: '', auto: '', hace: '', modalidad: '', zona_sur: '', alias: '' };
+  const ID = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  let paso = -1;
+  const $ = (id) => document.getElementById(id);
+
+  if (FECHA) { $('val-fecha').textContent = FECHA; $('meta-fecha').hidden = false; }
+
+  const trabaja = () => /trabajo/i.test(R.hace);
+  const aliasOk = (a) => /^[A-Za-z0-9.\-]{6,20}$/.test(a) || /^\d{22}$/.test(a.replace(/\s/g, ''));
+  const REGLAS = {
+    nombre: () => R.nombre.trim().length > 1,
+    edad: () => { const e = Number(R.edad); return Number.isInteger(e) && e >= 16 && e <= 60; },
+    barrio: () => R.barrio.trim().length > 1,
+    convive: () => !!R.convive,
+    vivienda: () => !!R.vivienda,
+    auto: () => !!R.auto,
+    hace: () => !!R.hace,
+    modalidad: () => !trabaja() || !!R.modalidad,
+    zona_sur: () => !!R.zona_sur,
+    alias: () => aliasOk(R.alias.trim()),
+  };
+
+  // Campos de texto
+  ['nombre', 'edad', 'barrio', 'alias'].forEach((k) => $(k).addEventListener('input', (e) => {
+    R[k] = e.target.value;
+    const b = e.target.closest('.q-block');
+    if (b.classList.contains('error') && REGLAS[k]()) b.classList.remove('error');
+  }));
+
+  // Opciones
+  document.querySelectorAll('[data-chips]').forEach((g) => {
+    const k = g.dataset.chips;
+    g.querySelectorAll('.chip').forEach((c) => {
+      c.setAttribute('aria-pressed', 'false');
+      c.addEventListener('click', () => {
+        R[k] = c.dataset.v;
+        g.querySelectorAll('.chip').forEach((o) => { const on = o === c; o.classList.toggle('selected', on); o.setAttribute('aria-pressed', on); });
+        g.closest('.q-block').classList.remove('error');
+        if (k === 'hace') {
+          $('b-modalidad').hidden = !trabaja();
+          if (!trabaja()) { R.modalidad = ''; $('b-modalidad').querySelectorAll('.chip').forEach((o) => { o.classList.remove('selected'); o.setAttribute('aria-pressed', 'false'); }); }
+        }
+      });
+    });
+  });
+
+  const mostrar = (id) => {
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+    window.scrollTo(0, 0);
+  };
+  const progreso = (p) => { $('progress-bar-fill').style.width = p + '%'; };
+
+  const irA = (i) => {
+    paso = i;
+    mostrar(PASOS[i]);
+    progreso(Math.round(((i + 1) / (PASOS.length + 1)) * 100));
+    $('nav').classList.add('visible');
+    $('btn-prev').textContent = i === 0 ? 'Volver' : 'Anterior';
+    $('btn-next').textContent = i === PASOS.length - 1 ? 'Enviar' : 'Siguiente';
+    $('envio-error').classList.remove('visible');
+  };
+
+  const validarPaso = () => {
+    let primero = null;
+    $(PASOS[paso]).querySelectorAll('.q-block[data-q]').forEach((b) => {
+      const ok = b.hidden || REGLAS[b.dataset.q]();
+      b.classList.toggle('error', !ok);
+      if (!ok && !primero) primero = b;
+    });
+    if (primero) {
+      primero.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const f = primero.querySelector('input, .chip'); if (f) f.focus({ preventScroll: true });
+      const n = $('btn-next'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake');
+      return false;
+    }
+    return true;
+  };
+
+  const enviar = async () => {
+    if (!APPS_SCRIPT_URL) return false;
+    const datos = { id: ID, ...R, nombre: R.nombre.trim(), barrio: R.barrio.trim(), alias: R.alias.trim(), modalidad: trabaja() ? R.modalidad : '' };
+    const body = JSON.stringify(datos);
+    const headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+    try {
+      const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers, body });
+      const j = await r.json();
+      return j && j.ok === true;
+    } catch (e) {
+      // Si la respuesta no se puede leer, se reintenta sin leerla. La planilla descarta envíos repetidos por id.
+      try { await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers, body }); return true; }
+      catch (e2) { return false; }
+    }
+  };
+
+  const gracias = () => {
+    const nombre = R.nombre.trim().split(/\s+/)[0];
+    $('thanks-title').textContent = 'Gracias, ' + nombre;
+    $('thanks-sub').textContent = 'Tus datos quedaron registrados. Te esperamos ' + (FECHA ? 'el ' + FECHA + ' ' : '') + 'a las 18:15 en Lavalleja 1481, Cofico.';
+    $('nav').classList.remove('visible');
+    progreso(100);
+    mostrar('screen-thanks');
+  };
+
+  $('btn-start').addEventListener('click', () => irA(0));
+  $('btn-prev').addEventListener('click', () => {
+    if (paso === 0) { paso = -1; $('nav').classList.remove('visible'); progreso(0); mostrar('screen-welcome'); }
+    else irA(paso - 1);
+  });
+  $('btn-next').addEventListener('click', async () => {
+    if (!validarPaso()) return;
+    if (paso < PASOS.length - 1) { irA(paso + 1); return; }
+    const n = $('btn-next');
+    n.disabled = true; n.textContent = 'Enviando…';
+    const ok = await enviar();
+    n.disabled = false; n.textContent = 'Enviar';
+    if (ok) gracias(); else $('envio-error').classList.add('visible');
+  });
+}
+</script>
+</body>
+</html>
